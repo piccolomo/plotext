@@ -237,14 +237,21 @@ class draw_class:
         width = correct_bar.width(width)
         markers = marker if isinstance(marker, list) else [marker] * n
         labels = labeled if isinstance(labeled, list) else [labeled] * n   # one entry per series, as the values are given, so a list of lists writes your own strings
+        labels = [[str(height) for height in Y[i]] if labels[i] is True else labels[i] for i in range(n)]   # each segment carries its own height, not the running total its top sits at
 
-        # Cumulative running sum per x slot; each group becomes a 3-arg bar from previous_cum to new_cum.
-        cum = [0] * len(x)
+        # Two running totals per bar, one upward for the positive heights and one downward for the negative ones, so each group starts from the side of zero it belongs to and never covers another
+        tops = [0] * len(x)
+        bottoms = [0] * len(x)
         main = self.signal([], [], xside = xside, yside = yside)
         for i in range(n):
-            y_min = list(cum)
-            cum = [cum[k] + Y[i][k] for k in range(len(x))]
-            sub = self._flat_bar(x, y_min, list(cum), marker = markers[i], width = width, orientation = orientation, lines = lines, fill = fill, labeled = labels[i], xside = xside, yside = yside, _reset_ticks = _reset_ticks if i == 0 else False)
+            y_min, y_max = [], []
+            for k in range(len(x)):
+                height = Y[i][k]
+                side = bottoms if height < 0 else tops
+                y_min.append(min(side[k], side[k] + height))
+                y_max.append(max(side[k], side[k] + height))
+                side[k] += height
+            sub = self._flat_bar(x, y_min, y_max, marker = markers[i], width = width, orientation = orientation, lines = lines, fill = fill, labeled = labels[i], xside = xside, yside = yside, _reset_ticks = _reset_ticks if i == 0 else False)
             self._cycler.remove_pixels(sub._get_unique_pixels())
             main._append(sub)
         return main

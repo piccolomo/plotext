@@ -2,6 +2,23 @@ Change Log
 ==========
 
 
+Version 6.2
+-----------
+
+| This version is not published yet: master carries it as ``6.2.0b0``.
+
+**Added**
+
+- A wheel for **Windows on ARM**, so |plotext| installs there without a compiler, as asked in `Pull Request 242 <https://github.com/piccolomo/plotext/pull/242>`_.
+
+**Fixed**
+
+- A :ref:`stacked bar <stacked_bar>` of mixed signs piled every group on the last one, so a negative height was drawn back over the positive below it and nothing appeared under zero. The positive heights now pile upwards from zero and the negative ones downwards, as asked in `Issue 243 <https://github.com/piccolomo/plotext/issues/243>`_.
+- The number written inside a stacked segment with ``labeled = True`` was the running total at its top, where it should be that segment's own height.
+- :ref:`Ticks <ticks>` given by hand on a :ref:`log <scale>` axis left the plot empty, the limits staying in plain numbers while everything else was held as logarithms, as fixed in `Pull Request 241 <https://github.com/piccolomo/plotext/pull/241>`_.
+- The kernel is built by Microsoft's compiler where there is one, reading the sources as utf-8 and marking every function it shows to python; built by mingw alone, as before, it drew the same plots, but on a machine with only Microsoft's compiler the glyphs came out wrong and nothing could be called.
+
+
 Version 6.1
 -----------
 

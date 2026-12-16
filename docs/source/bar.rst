@@ -247,7 +247,8 @@ The plot height counts three rows per category (one per group plus a separating 
 Stacked Bar Plot
 ----------------
 
-| To plot bars **stacked** on top of each other, heights adding up *cumulatively* at each *x* slot, pass ``stacked = True`` alongside the list of height sequences: each group's bar starts where the previous group's bar ended.
+| To plot bars **stacked** on top of each other, heights adding up *cumulatively* at each *x* slot, pass ``stacked = True`` alongside the list of height sequences: each group's bar starts where the previous one ended.
+| The **positive** heights pile upwards from zero and the **negative** ones downwards, so a group of each sign stays on its own side and neither covers the other.
 | With the ``marker`` parameter you can pass a single value, shared by every group, or a list with one entry per group.
 | Pass ``labeled = True`` to label each segment with its height (see the :ref:`labeled-bars note <labeled_bars>`).
 

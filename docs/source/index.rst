@@ -1,18 +1,24 @@
-.. image:: https://badge.fury.io/py/plotext.svg
+.. |pypi| image:: https://badge.fury.io/py/plotext.svg
    :target: https://badge.fury.io/py/plotext
    :alt: PyPi
-.. image:: https://img.shields.io/github/stars/piccolomo/plotext.svg
+.. |stars| image:: https://img.shields.io/github/stars/piccolomo/plotext.svg
    :target: https://github.com/piccolomo/plotext/stargazers
    :alt: GitHub stars
-.. image:: https://pepy.tech/badge/plotext/month
+.. |downloads| image:: https://pepy.tech/badge/plotext/month
    :target: https://pepy.tech/project/plotext
    :alt: Downloads
-.. image:: https://img.shields.io/badge/issue_tracking-github-blue.svg
+.. |usedby| image:: https://py-code.org/badge/plotext.svg
+   :target: https://py-code.org/search/?q=plotext
+   :alt: Used by
+.. |issues| image:: https://img.shields.io/badge/issue_tracking-github-blue.svg
    :target: https://github.com/piccolomo/plotext/issues
    :alt: GitHub Issues
-.. image:: https://img.shields.io/badge/PR-Welcome-%23FF8300.svg
+.. |pr| image:: https://img.shields.io/badge/PR-Welcome-%23FF8300.svg
    :target: https://github.com/piccolomo/plotext/pulls
    :alt: PR Welcome
+
+| |pypi| |stars| |downloads| |usedby|
+| |issues| |pr|
 
 .. image:: images/logo6.png
    :alt: plotext logo

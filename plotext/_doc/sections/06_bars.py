@@ -17,7 +17,7 @@ par("orientation", "Bar orientation, either vertical (v in short) or horizontal 
 par("lines", "draws the bar outline", explanation("bool"), True)
 par("fill", "fills the bar body with markers", explanation("bool"), True)
 par("labeled", "text written in the middle of each bar: True writes the bar height, a list writes your own text, one entry per bar. " + explanation("label_colors"), explanation("bar_labeled"), False)
-par("stacked", "stacks grouped bars on top of each other, so heights add up cumulatively per coordinate, instead of placing them side by side; only meaningful when the heights are a list of sequences", explanation("bool"), False)
+par("stacked", "stacks grouped bars on top of each other, so heights add up cumulatively per coordinate, instead of placing them side by side; the positive heights pile upwards from zero and the negative ones downwards, each sign on its own side; only meaningful when the heights are one list per group", explanation("bool"), False)
 past_par("xside", "plotext.figure.signal")
 past_par("yside", "plotext.figure.signal")
 out("The bar signal", explanation("signal"))

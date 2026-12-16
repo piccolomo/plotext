@@ -80,6 +80,23 @@ class bar_bugs(unittest.TestCase):
         self.assertTrue(any("first" in row for row in rows))
         self.assertTrue(any("second" in row for row in rows))
 
+    # A stacked bar of mixed signs piled each group on the last, so the negative one covered the positive and nothing went below zero
+    def test_stacked_bar_of_mixed_signs(self):
+        fig = prepare()
+        fig.draw(fig.bar(["Mixed"], [[5], [-3]], stacked = True, marker = ["P", "N"]))
+        rows = rows_of(fig)
+        positive_rows = [index for index, row in enumerate(rows) if "P" in row]
+        negative_rows = [index for index, row in enumerate(rows) if "N" in row]
+        self.assertTrue(max(positive_rows) < min(negative_rows))
+
+    # The number written in a stacked segment was the running total at its top, not the segment's own height
+    def test_stacked_bar_labels_hold_their_own_height(self):
+        fig = prepare()
+        fig.draw(fig.bar(["one"], [[14], [12]], stacked = True, labeled = True))
+        fig.ruler("y").ticks([])          # no numbers along the axis, so only the segment labels carry digits
+        rows = rows_of(fig)
+        self.assertTrue(any("12" in row for row in rows))
+        self.assertFalse(any("26" in row for row in rows))
 
 # Bugs in date support
 class date_bugs(unittest.TestCase):
