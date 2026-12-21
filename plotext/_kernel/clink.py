@@ -204,6 +204,7 @@ clink.add('signal', 'get', 'marker').input("void").output("void")
 
 clink.add('signal', 'get', 'fill', 'method').input("void").output("bool")
 clink.add('signal', 'get', 'line', 'method').input("void").output("bool")
+clink.add('signal', 'get', 'line', 'style').input("void").output("size")
 
 clink.add('signal', 'set', 'xside').input("void", "bool").output("void")
 clink.add('signal', 'set', 'yside').input("void", "bool").output("void")
@@ -212,6 +213,7 @@ clink.add('signal', 'set', 'marker').input("void", "void").output("void")
 
 clink.add('signal', 'set', 'fill', 'method').input("void", "bool").output("void")
 clink.add('signal', 'set', 'line', 'method').input("void", "bool").output("void")
+clink.add('signal', 'set', 'line', 'style').input("void", "size").output("void")
 
 clink.add('signal', 'append', 'point').input("void", "float", "float", "void").output("void")
 clink.add('signal', 'append').input("void", "void").output("void")

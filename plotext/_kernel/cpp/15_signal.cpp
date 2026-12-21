@@ -8,6 +8,7 @@ private:
     Marker      * marker      = nullptr;   // owned, destroyed in ~Signal, deep-copied on set/copy
     bool          fill_method = false;     // false = simple, true = full
     bool          line_method = false;     // false = simple, true = full
+    uint8_t       line_style  = 0;         // 0 = default, 1 = asciichart
 
 public:
     Signal() noexcept : FilledPoints() {}
@@ -18,17 +19,17 @@ public:
         : FilledPoints(o), xside(o.xside), yside(o.yside),
           label(o.label ? new Matrix(*o.label) : nullptr),
           marker(o.marker ? o.marker->copy() : nullptr),
-          fill_method(o.fill_method), line_method(o.line_method) {}
+          fill_method(o.fill_method), line_method(o.line_method), line_style(o.line_style) {}
     Signal(Signal && o) noexcept
         : FilledPoints(std::move(o)), xside(o.xside), yside(o.yside), label(o.label),
-          marker(o.marker), fill_method(o.fill_method), line_method(o.line_method) { o.label = nullptr; o.marker = nullptr; }
+          marker(o.marker), fill_method(o.fill_method), line_method(o.line_method), line_style(o.line_style) { o.label = nullptr; o.marker = nullptr; }
     Signal & operator=(const Signal & o) noexcept {
         if (this != &o) {
             FilledPoints::operator=(o);
             xside = o.xside; yside = o.yside;
             delete label; label = o.label ? new Matrix(*o.label) : nullptr;
             delete marker; marker = o.marker ? o.marker->copy() : nullptr;
-            fill_method = o.fill_method; line_method = o.line_method; }
+            fill_method = o.fill_method; line_method = o.line_method; line_style = o.line_style; }
         return *this; }
     Signal & operator=(Signal && o) noexcept {
         if (this != &o) {
@@ -36,7 +37,7 @@ public:
             xside = o.xside; yside = o.yside;
             delete label; label = o.label; o.label = nullptr;
             delete marker; marker = o.marker; o.marker = nullptr;
-            fill_method = o.fill_method; line_method = o.line_method; }
+            fill_method = o.fill_method; line_method = o.line_method; line_style = o.line_style; }
         return *this; }
 
     void clear() noexcept { FilledPoints::clear(); xside = false; yside = false; delete label; label = nullptr; delete marker; marker = nullptr; }
@@ -49,6 +50,7 @@ public:
     Marker *         get_marker_ptr()  const noexcept { return marker; }
     bool             get_fill_method() const noexcept { return fill_method; }
     bool             get_line_method() const noexcept { return line_method; }
+    uint8_t          get_line_style () const noexcept { return line_style; }
 
     void set_xside       (bool v)              noexcept { xside = v; }
     void set_yside       (bool v)              noexcept { yside = v; }
@@ -56,6 +58,7 @@ public:
     void set_marker      (Marker * m)          noexcept { delete marker; marker = m ? m->copy() : nullptr; }
     void set_fill_method (bool v)              noexcept { fill_method = v; }
     void set_line_method (bool v)              noexcept { line_method = v; }
+    void set_line_style  (size_t v)            noexcept { line_style = v <= 1 ? static_cast<uint8_t>(v) : 0; }
 
     // Index-style point setters
 
@@ -125,31 +128,86 @@ public:
 
     // Plotting
 
-    // plot(): expand consecutive FilledPoints into a denser line (current minimal version: ignores connected flag, ignores method flag).
+    // plot(): expand connected FilledPoints into sampled line paths; asciichart paths use dense samples and directional BoxMarkers.
     void plot() noexcept {
         const size_t n = get_length();
         if (n < 2) return;
         size_t total = 1;
         for (size_t i = 1; i < n; ++i) {
             if (at(i).is_connected()) {
-                const size_t main_n = at(i - 1).get_line_size(at(i), line_method);
+                const bool dense_line = line_method || line_style == 1;
+                const size_t main_n = at(i - 1).get_line_size(at(i), dense_line);
                 const size_t fill_n = at(i - 1).get_fill().get_line_size(at(i).get_fill(), fill_method);
-                total += std::max(main_n, fill_n) - 1; }
+                total += std::max(main_n, fill_n) - (line_style == 1 ? 0 : 1); }
             else
                 total += 1; }
         FilledPoints out(total);
         out.append(at(0));
         for (size_t i = 1; i < n; ++i) {
             if (at(i).is_connected()) {
-                Vector<Point> main_line = at(i - 1).get_line(at(i), true, line_method);
+                const bool dense_line = line_method || line_style == 1;
+                Vector<Point> main_line = at(i - 1).get_line(at(i), true, dense_line);
                 Vector<Point> fill_line = at(i - 1).get_fill().get_line(at(i).get_fill(), true, fill_method);
                 const size_t k = std::max(main_line.get_length(), fill_line.get_length());
                 if (main_line.get_length() < k) main_line.stretch(k);
                 if (fill_line.get_length() < k) fill_line.stretch(k);
-                for (size_t j = 1; j < k; ++j) out.append(FilledPoint(main_line.at(j), fill_line.at(j))); }
+                for (size_t j = 1; j < k; ++j) {
+                    FilledPoint sample(main_line.at(j), fill_line.at(j));
+                    if (line_style == 1) sample.set_connected(true);
+                    out.append(sample); }
+                if (line_style == 1) {
+                    FilledPoint endpoint(at(i));
+                    endpoint.set_connected(true);
+                    out.append(endpoint); }
+            }
             else
                 out.append(at(i)); }
-        FilledPoints::operator=(std::move(out)); }
+        FilledPoints::operator=(std::move(out));
+        if (line_style == 1) {
+            // Give each rasterized line sample the arms leading to its connected neighbours.
+            // Consecutive points in one terminal cell share arms from the nearest distinct cell.
+            // Scan each connected section and same-cell run once; this avoids quadratic rescans
+            // when a signal contains a long run of repeated coordinates.
+            size_t section_start = 0;
+            while (section_start < get_length()) {
+                size_t section_end = section_start;
+                while (section_end + 1 < get_length() && at(section_end + 1).is_connected())
+                    ++section_end;
+
+                size_t run_start = section_start;
+                while (run_start <= section_end) {
+                    size_t run_end = run_start;
+                    while (run_end < section_end
+                           && at(run_end + 1).get_col() == at(run_start).get_col()
+                           && at(run_end + 1).get_row() == at(run_start).get_row())
+                        ++run_end;
+
+                    bool up = false, down = false, left = false, right = false;
+                    auto add_direction = [&](const Point & other) {
+                        const int dx = (other.get_col() > at(run_start).get_col()) - (other.get_col() < at(run_start).get_col());
+                        const int dy = (other.get_row() > at(run_start).get_row()) - (other.get_row() < at(run_start).get_row());
+                        if (dx < 0) left = true;
+                        if (dx > 0) right = true;
+                        if (dy < 0) up = true;
+                        if (dy > 0) down = true;
+                    };
+                    if (run_start > section_start) add_direction(at(run_start - 1));
+                    if (run_end < section_end) add_direction(at(run_end + 1));
+
+                    if (up || down || left || right) {
+                        for (size_t i = run_start; i <= run_end; ++i) {
+                            Marker * old = at(i).get_marker();
+                            Pixel pixel = old ? old->get_pixel() : Pixel();
+                            BoxMarker box(up, down, left, right, box_rounded, pixel);
+                            at(i).set_main(at(i).get_x(), at(i).get_y(), &box);
+                        }
+                    }
+                    run_start = run_end + 1;
+                }
+                section_start = section_end + 1;
+            }
+        }
+    }
 
     // get_points(): flatten every FilledPoint to its filled line of Points. Two-pass: first count total samples, then allocate exactly + fill (mirrors FilledPoints::get_points and the legacy implementation). Honors fill_method so each main↔fill segment is densified the same way the user asked for.
     Points get_points() const noexcept {
@@ -203,6 +261,7 @@ extern "C" {
     exported Marker *         signal_get_marker      (Signal * s) noexcept { Marker * m = s->get_marker_ptr(); return m ? m->copy() : nullptr; }
     exported bool             signal_get_fill_method (Signal * s) noexcept { return s->get_fill_method(); }
     exported bool             signal_get_line_method (Signal * s) noexcept { return s->get_line_method(); }
+    exported size_t           signal_get_line_style  (Signal * s) noexcept { return s->get_line_style(); }
 
     exported void signal_set_xside       (Signal * s, bool v)             noexcept { s->set_xside(v); }
     exported void signal_set_yside       (Signal * s, bool v)             noexcept { s->set_yside(v); }
@@ -210,6 +269,7 @@ extern "C" {
     exported void signal_set_marker      (Signal * s, Marker * m)         noexcept { s->set_marker(m); }
     exported void signal_set_fill_method (Signal * s, bool v)             noexcept { s->set_fill_method(v); }
     exported void signal_set_line_method (Signal * s, bool v)             noexcept { s->set_line_method(v); }
+    exported void signal_set_line_style  (Signal * s, size_t v)           noexcept { s->set_line_style(v); }
 
     exported void signal_append_point  (Signal * s, double x, double y, Marker * m)              noexcept { s->append(x, y, m); }
     exported void signal_append        (Signal * s, Signal * other)                            noexcept { s->append(*other); }

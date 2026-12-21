@@ -62,6 +62,9 @@ symbol_codes = [
 # Line rendering
 line_methods = ['simple', 'full']
 
+# Signal connecting-line renderers (separate from box glyph styles for axes and shapes)
+signal_line_styles = ['default', 'asciichart']
+
 # Targets for signal.density(): apply the chosen line method to the connecting lines, to the stem fills, or to both at once.
 line_method_scopes = ['line', 'fill', 'both']
 

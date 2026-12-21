@@ -70,6 +70,12 @@ par("method", "Line drawing method for connecting lines or filling lines", expla
 par("scope", "Which lines to apply the method to: connecting, filling, or both", explanation("line_method_scope"), repr("both"))
 past_out("plotext.figure.signal().clear")
 
+add(signal_class.line_style)
+doc("Sets the glyph style used for connecting lines. The asciichart style uses directional box characters and merges overlapping arms; it also uses full line sampling to keep the rendered path continuous. It replaces marker symbols on connected sections while retaining their pixel styling; unconnected points keep their markers, and the legend keeps the configured marker.")
+source(["plotext.figure.signal()", "plotext.figure.subplot().signal()"])
+par("style", "Connecting-line renderer", explanation("signal_line_style"), repr("default"))
+past_out("plotext.figure.signal().clear")
+
 
 # Getters
 
