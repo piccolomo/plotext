@@ -8,6 +8,7 @@ from plotext._kernel.tools import wstring
 from plotext._constants.numerical import infinity, max_unique_pixels
 
 from plotext._correct import bool as correct_bool
+from plotext._correct import enums as correct_enums
 from plotext._correct import label as correct_label
 from plotext._primitives.matrix import matrix as matrix_class
 from plotext._signal.points import points_class
@@ -75,6 +76,11 @@ class signal_class:
             clink.signal_set_line_method(self._pointer, method)
         if scope in ('fill', 'both'):
             clink.signal_set_fill_method(self._pointer, method)
+        return self
+
+    # Set the glyph style used for connecting lines.
+    def line_style(self, style = 'default'):
+        clink.signal_set_line_style(self._pointer, correct_enums.signal_line_style(style))
         return self
 
     # Set the signal label, held as a one row matrix, so that a colorized label keeps its colors and its true width instead of counting its color codes as characters

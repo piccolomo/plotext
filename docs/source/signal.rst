@@ -52,6 +52,22 @@ Line Density
 
 Switch via :meth:`density() <plotext._signal.signal.signal_class.density>` on the returned signal, as in ``plotext.figure.signal(y).density("full", scope = "line").lines()``.
 
+Line Glyph Style
+~~~~~~~~~~~~~~~~
+
+The default style draws the signal's data marker at each sampled point. For an Asciichart-style connected path, select ``asciichart`` on the signal (or its integer code, ``1``):
+
+.. code-block:: python
+
+   import plotext as plt
+   fig = plt.figure
+   fig.clear()
+   signal = fig.signal([1, 3, 2, 5]).lines().line_style("asciichart")
+   fig.draw(signal)
+   fig.show()
+
+This style uses directional box characters (``─``, ``│`` and corner glyphs) and merges overlapping arms at crossings and junctions. It enables full sampling for the connecting line so the path stays continuous. On connected sections, these line glyphs replace the configured marker symbol; unconnected points keep their marker, and the marker's pixel styling is carried onto the line. A labeled signal's legend key continues to show its configured marker.
+
 
 Fills
 -----
