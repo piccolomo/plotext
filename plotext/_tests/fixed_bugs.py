@@ -57,6 +57,18 @@ class ruler_bugs(unittest.TestCase):
 # Bugs in the bars
 class bar_bugs(unittest.TestCase):
 
+    # For two values both quartiles used to coincide with the median, collapsing the box
+    def test_box_quartiles(self):
+        fig = prepare()
+        signal = fig.box(["A"], [[0, 8]])
+        self.assertEqual({point.y() for point in signal}, {0, 2, 4, 6, 8})
+
+    # With four values the quartiles lie three quarters and one quarter of the way through their intervals
+    def test_horizontal_box_quartiles(self):
+        fig = prepare()
+        signal = fig.box(["A"], [[12, 0, 8, 4]], orientation = "horizontal")
+        self.assertEqual({point.x() for point in signal}, {0, 3, 6, 9, 12})
+
     # A value of zero used to paint the row beneath it, hiding the bar it is stacked upon
     def test_zero_value_leaves_the_baseline_alone(self):
         fig = prepare()
