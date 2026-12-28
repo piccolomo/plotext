@@ -8,7 +8,12 @@ from plotext._methods.ruler import linspace
 def quantile(data, q):
     data = sorted(data)
     index = q * (len(data) - 1)
-    return data[int(index)] if index.is_integer() else (data[int(index)] + data[int(index) + 1]) / 2
+    lower = int(index)
+    if index == lower:
+        return data[lower]
+    # Use integer weights so Decimal values work too.
+    part, total = (index - lower).as_integer_ratio()
+    return data[lower] / total * (total - part) + data[lower + 1] / total * part
 
 
 # Compute box-plot summaries from per-category data lists. Returns parallel (min, q1, median, q3, max) lists in ascending order.
