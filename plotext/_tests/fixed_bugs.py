@@ -7,6 +7,7 @@ import io
 import contextlib
 from datetime import datetime, timezone, timedelta
 import plotext as plt
+from plotext._methods.bar import hist_data
 from plotext._plotter.frame.date import date_class
 
 
@@ -56,6 +57,15 @@ class ruler_bugs(unittest.TestCase):
 
 # Bugs in the bars
 class bar_bugs(unittest.TestCase):
+
+    # Like a numpy array, a sequence can have a length but no single truth value
+    def test_normalize_histogram_without_testing_array_truth(self):
+        class array(list):
+            def __bool__(self):
+                raise ValueError("ambiguous truth value")
+
+        self.assertEqual(hist_data(array([0, 1, 1, 3]), 2, norm = True)[1], [0.75, 0.25])
+        self.assertEqual(hist_data(array(), 2, norm = True)[1], [])
 
     # A value of zero used to paint the row beneath it, hiding the bar it is stacked upon
     def test_zero_value_leaves_the_baseline_alone(self):

@@ -18,7 +18,8 @@ def box_data(data):
 
 # Bin a data sequence into a histogram, giving the bin centers and their counts; with norm, each count is divided by the total, so they sum to 1.
 def hist_data(data, bins = 10, norm = False):
-    bins = 0 if len(data) == 0 else bins
+    size = len(data)
+    bins = 0 if size == 0 else bins
     lower, upper = (min(data, default = 0), max(data, default = 0))
     indices = [(el - lower) / (upper - lower) * bins if el != upper else bins - 1 for el in data]
     indices = [int(el) for el in indices]
@@ -26,8 +27,8 @@ def hist_data(data, bins = 10, norm = False):
     histy = [0] * bins
     for i in indices:
         histy[i] += 1
-    if norm and data:
-        histy = [el / len(data) for el in histy]
+    if norm and size:
+        histy = [el / size for el in histy]
     return histx, histy
 
 
