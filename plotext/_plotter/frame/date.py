@@ -83,9 +83,10 @@ class date_class:
     def active(self):
         return self._active
 
-    # Convert a string to a datetime, read in the zone of the axis (relative is a dummy parameter kept for signature uniformity)
+    # Read a string in the zone of the axis unless it carries its own offset
     def _string_to_datetime(self, string, relative = True):
-        return dt.strptime(string, self._form).replace(tzinfo = self._get_zone())
+        date = dt.strptime(string, self._form)
+        return date if date.tzinfo is not None else date.replace(tzinfo = self._get_zone())
 
     # Convert a string to a timestamp, routing through datetime
     def _string_to_timestamp(self, string, relative = True):

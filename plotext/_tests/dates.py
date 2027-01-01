@@ -38,6 +38,22 @@ class conversion_tests(unittest.TestCase):
         east = datetime(2024, 4, 11, 9, 0, tzinfo = timezone(timedelta(hours = 5)))
         self.assertEqual(converter.convert(converter.convert(east, "timestamp"), "string"), "2024-04-11 04:00")
 
+    # The same hour written with two different offsets marks two different points
+    def test_offsets_in_text(self):
+        converter = date_class()
+        converter.activate(form = "%Y-%m-%d %H:%M %z", zone = 3)
+        dates = ["2024-11-03 01:30 -0400", "2024-11-03 01:30 -0500"]
+        stamps = converter.convert(dates, "timestamp")
+        self.assertEqual(stamps[1] - stamps[0], 3600)
+        self.assertEqual(converter.convert(stamps, "string"), ["2024-11-03 08:30 +0300", "2024-11-03 09:30 +0300"])
+
+    # Only text without an offset takes the zone of the axis
+    def test_text_without_offset(self):
+        converter = date_class()
+        converter.activate(form = "%Y-%m-%d %H:%M", zone = 5.5)
+        date = converter.convert("2024-04-11 09:30", "datetime")
+        self.assertEqual(date.utcoffset(), timedelta(hours = 5.5))
+
 
 # The form and the origin are settings of their own, each left alone unless given
 class setting_tests(unittest.TestCase):
